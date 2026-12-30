@@ -2,6 +2,8 @@
 
 A local-first record of things shared between people.
 
+![Borrowed & Lent in the browser](docs/preview.jpg)
+
 ## MVP contract
 
 - Record something you lent or borrowed, the other person's name, an optional return date, and a note.
@@ -16,8 +18,22 @@ A local-first record of things shared between people.
 
 This app owns loan history. Household Inventory remains authoritative for the physical item and its quantity.
 
-## Local checks
+## Links with other apps
+
+Opened by other apps:
+
+- `borrowed://add?itemId=<id>&name=<name>` starts a record for an item of Household Inventory.
+
+Opens in other apps:
+
+- `inventory://open?itemId=<id>` shows the linked item in Household Inventory.
+
+Ids stay references: the app that an item comes from keeps owning it. The links work between installed phone apps. In a browser they do nothing yet (moritzbrantner/example-apps#61).
+
+## Development
 
 ```sh
-bun run verify
+bun install
+bun run start   # Expo development server
+bun run verify  # tests, type check and web build
 ```
