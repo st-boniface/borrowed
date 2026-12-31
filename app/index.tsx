@@ -3,7 +3,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
-  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -24,6 +23,7 @@ import {
   type LoanDirection,
   type LoanRecord,
 } from '../lib/loans';
+import { openAppLink, useAppLinks } from '../platform/use-app-links';
 
 const STORAGE_KEY = '@example-apps/borrowed/loans-v1';
 
@@ -66,21 +66,14 @@ export default function BorrowedApp() {
     return () => clearTimeout(timer);
   }, [hydrated, loans]);
 
-  useEffect(() => {
-    const handleUrl = (url: string) => {
-      const handoff = parseInventoryLoanHandoff(url);
-      if (!handoff) return;
-      setItemName(handoff.name);
-      setInventoryItemId(handoff.itemId);
-      setDirection('lent');
-      setMessage('Item received from Household Inventory.');
-    };
-    void Linking.getInitialURL().then((url) => {
-      if (url) handleUrl(url);
-    });
-    const subscription = Linking.addEventListener('url', ({ url }) => handleUrl(url));
-    return () => subscription.remove();
-  }, []);
+  useAppLinks('borrowed', (url) => {
+    const handoff = parseInventoryLoanHandoff(url);
+    if (!handoff) return;
+    setItemName(handoff.name);
+    setInventoryItemId(handoff.itemId);
+    setDirection('lent');
+    setMessage('Item received from Household Inventory.');
+  });
 
   const active = useMemo(() => activeLoans(loans), [loans]);
   const history = useMemo(
@@ -111,7 +104,7 @@ export default function BorrowedApp() {
   const openInventory = (loan: LoanRecord) => {
     const url = buildInventoryOpenHandoff(loan);
     if (!url) return;
-    void Linking.openURL(url).catch(() => {
+    void openAppLink(url).catch(() => {
       setMessage('Household Inventory is not installed or cannot open this handoff here.');
     });
   };
